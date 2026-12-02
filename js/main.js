@@ -1,5 +1,5 @@
 'use strict';
-/* ===== Tesla Roadster — simulateur : rendu, physique, trafic, jour/nuit, audio ===== */
+/* ===== Apesanteur (ex-Tesla Roadster) — simulateur : rendu, physique, trafic, jour/nuit, audio ===== */
 (async function () {
   const $ = id => document.getElementById(id);
   const THREE = await import('three');
@@ -79,7 +79,7 @@
   await new Promise(r => setTimeout(r, 30));
   const city = window.buildCity(THREE, mergeGeometries, renderer, scene);
   const bvh = new MeshBVH(city.colGeom, { maxLeafTris: 8 });
-  window.GameLoader.stage('Chargement de la Roadster et de son modèle 3D…');
+  window.GameLoader.stage('Chargement d’Apesanteur et de son modèle 3D…');
   await new Promise(r => setTimeout(r, 10));
   const model = window.buildRoadster(THREE);
   scene.add(model.root);
@@ -108,8 +108,12 @@
   if (window.GP) GP.air = () => !car.grounded;
   const GAME_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   addEventListener('keydown', e => {
-    if (GAME_CODES.has(e.code)) e.preventDefault();
-    if (menuOpen) { if (e.code === 'Enter' || (started && (e.code === 'Escape' || e.key.toLowerCase() === 'p'))) startGame(); return; } // Échap rouvre/ferme le menu pause
+    if (GAME_CODES.has(e.code) && !menuOpen) e.preventDefault(); // menu ouvert : espace et flèches restent aux boutons et curseurs
+    if (menuOpen) { // Entrée démarre hors bouton ; sur un bouton, c'est son clic natif
+      const onCtl = e.target.closest && e.target.closest('button,input,select,[role=button]');
+      if ((e.code === 'Enter' && !onCtl) || (started && (e.code === 'Escape' || e.key.toLowerCase() === 'p'))) startGame();
+      return;
+    } // Échap rouvre/ferme le menu pause
     keys[e.code] = true;
     if (e.repeat) return;
     const k = e.key.toLowerCase();
@@ -748,7 +752,7 @@
     tTail.material.emissiveIntensity = lightsOn ? 2.4 : 0.6;
     bloom.strength = lerp(0.55, 0.3, day);
     $('clock').textContent = fmtTime(timeOfDay);
-    $('clockicon').textContent = nightF > 0.5 ? '🌙' : golden > 0.4 ? '🌇' : '☀️';
+    $('clockicon').dataset.t = nightF > 0.5 ? 'nuit' : golden > 0.4 ? 'soir' : 'jour';
   }
 
   // ---------- Caméra ----------
@@ -865,6 +869,7 @@
     hudT += dt;
     const kmh = car.vel.length() * 3.6;
     hud.speedo(kmh, car.boosting, car.surface, car.pos.y, dt);
+    hud.cotes(car.pos, camera, $('menu').classList.contains('hide') && !document.body.classList.contains('cockpit'));
     hud.tank(car.fuel, car.using, !car.using && car.idle > 0.7 && car.fuel < 100, car.accelLong, hudT, dt);
     tmp.set(0, 0, -1).applyQuaternion(car.quat);
     const heading = Math.atan2(tmp.x, -tmp.z);
@@ -885,24 +890,26 @@
     pixelRatio = maxPR();
     renderer.setPixelRatio(pixelRatio); composer.setPixelRatio(pixelRatio);
     onResize();
-    $('qbtn').textContent = hiQ ? 'Qualité : haute' : 'Qualité : performance';
   }
   addEventListener('gamesettings', (e) => { const h = qHaut(e.detail.mode); if (h !== hiQ) { hiQ = h; applyQuality(); } });
   function openMenu(pause) {
     menuOpen = true; paused = true;
     $('menu').classList.remove('hide');
-    $('go').textContent = started ? 'Reprendre' : 'Démarrer';
+    document.body.classList.add('home'); // barre du site visible sur la planche
+    if (window.planche) window.planche(started ? 'pause' : 'accueil'); // pause = planche 04 (Continuer, Retour au départ, Réglages, Commandes)
   }
   function startGame() {
     initAudio();
     menuOpen = false; paused = false;
     if (!started) { started = true; respawn(); }
     $('menu').classList.add('hide');
+    document.body.classList.remove('home');
   }
   $('go').onclick = startGame;
-  $('qbtn').onclick = () => { hiQ = !hiQ; applyQuality(); };
+  $('continuer').onclick = startGame;
+  $('restart').onclick = () => { respawn(); startGame(); };
+  $('son').onclick = () => { muted = !muted; $('son').textContent = muted ? 'Son coupé' : 'Son activé'; $('son').setAttribute('aria-pressed', String(!muted)); };
   renderScore();
-  $('qbtn').textContent = hiQ ? 'Qualité : haute' : 'Qualité : performance';
 
   function onResize() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);

@@ -1,18 +1,17 @@
-<!doctype html><html class="sim" lang="fr" data-hk-skip="map" data-lod="2"><head>
+<!doctype html><html class="sim" lang="fr" data-cat="loisirs" data-hk-skip="map compass pause" data-lod="2"><head>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="./assets/theme.css" />
 <link rel="stylesheet" href="./assets/simulateur.css" />
-<script src="./assets/loader.js" data-name="Tesla Roadster" data-driving="tesla-roadster" data-menu="#menu .in" data-menu-hide=".kicker|h1|.lead|.keys|.note|.row" data-description="Supercar électrique : roule sur les murs, décolle et enchaîne les figures en ville." data-controls="# Touches de base|Z S Q D / flèches : conduire|C : caméra|R : départ|Échap : pause|# Touches du jeu|Maj : boost|Espace : décoller|En l’air Z / S : piquer ou cabrer|Q / D : pivoter · A / E : tonneaux|H : aide|Manette : RT gaz · LT frein · stick gauche direction · stick droit caméra (en l'air : tonneau) · A propulseurs · RB boost · B phares · Y caméra · X recommencer · croix droite +6 h · croix haut temps accéléré · Start pause" data-preload="../../assets/models/tesla-roadster.glb|../../assets/models/npc/car-compact.glb|../../assets/models/npc/car-coupe.glb|../../assets/models/npc/car-hatchback.glb|../../assets/models/npc/car-minivan.glb|../../assets/models/npc/car-offroad.glb|../../assets/models/npc/car-pickup.glb|../../assets/models/npc/car-sedan.glb|../../assets/models/npc/car-sport.glb|../../assets/models/npc/car-suv.glb|../../assets/models/npc/car-wagon.glb|../../assets/models/npc/veh-taxi.glb|../../assets/models/npc/veh-police_sedan.glb|../../assets/models/npc/veh-postvan.glb"></script>
+<script src="./assets/loader.js" data-name="Apesanteur" data-driving="tesla-roadster" data-description="Supercar électrique : roule sur les murs et les plafonds, décolle et enchaîne les figures en ville." data-controls="# Touches de base|Z S Q D / flèches : conduire|C : caméra|R : départ|Échap : pause|# Touches du jeu|Maj : boost|Espace : décoller|En l’air Z / S : piquer ou cabrer|Q / D : pivoter · A / E : tonneaux|H : aide|Manette : RT gaz · LT frein · stick gauche direction · stick droit caméra (en l'air : tonneau) · A propulseurs · RB boost · B phares · Y caméra · X recommencer · croix droite +6 h · croix haut temps accéléré · Start pause" data-preload="../../assets/models/tesla-roadster.glb|../../assets/models/npc/car-compact.glb|../../assets/models/npc/car-coupe.glb|../../assets/models/npc/car-hatchback.glb|../../assets/models/npc/car-minivan.glb|../../assets/models/npc/car-offroad.glb|../../assets/models/npc/car-pickup.glb|../../assets/models/npc/car-sedan.glb|../../assets/models/npc/car-sport.glb|../../assets/models/npc/car-suv.glb|../../assets/models/npc/car-wagon.glb|../../assets/models/npc/veh-taxi.glb|../../assets/models/npc/veh-police_sedan.glb|../../assets/models/npc/veh-postvan.glb"></script>
 <script src="./assets/driving-base.js"></script>
 <script src="./assets/site.js" data-project="loisirs/tesla-roadster/index.html"></script>
 <script src="./assets/gamepad.js" data-profile="tesla"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roadster Simulator</title>
+<title>Apesanteur</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=18" />
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
@@ -21,23 +20,25 @@
 } }
 </script>
 <script type="module">import { patch } from "./assets/perf.js"; import * as T from "three"; patch(T);</script>
-</head><body>
+</head><body class="home">
 <canvas id="c"></canvas>
 
 <div id="hud">
-  <div id="clockbox" class="panel"><span id="clockicon">☀️</span> <b id="clock">17:36</b><span class="sub">H : aide</span></div>
-  <canvas id="mini" width="200" height="200" aria-label="Mini-carte"></canvas>
-  <div id="scorebox" class="panel">
+  <div id="clockbox" class="strip"><span id="clockicon" aria-hidden="true"></span> <b id="clock">17:36</b><span class="sub">H : aide</span></div>
+  <canvas id="mini" width="200" height="200" aria-label="Plan de la ville, orienté sur la voiture"></canvas>
+  <div id="scorebox" class="strip">
     <div class="lbl">Score</div><div id="scoreval">0</div>
     <div class="lbl">Meilleure figure</div><div id="bestval">—</div>
   </div>
   <div id="msg" role="status"></div>
   <div id="trick"><div id="tricktitle"></div><div id="tricksub"></div></div>
-  <div id="combo"><div id="comboname"></div><div id="combopts"></div><div class="hint">Atterrissage parfait = x2</div></div>
-  <canvas id="tank" width="120" height="290" aria-label="Jauge de liquide propulseur"></canvas>
-  <canvas id="speedo" width="300" height="300" aria-label="Compteur de vitesse"></canvas>
-  <div id="help" class="panel hide">
-    <h3>Commandes</h3>
+  <div id="combo" class="strip"><div id="comboname"></div><div id="combopts"></div><div class="hint">Atterrissage parfait = x2</div></div>
+  <div id="cotes" class="hide" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><span class="dim"></span><span class="dimt">L ≈ 3,95 m</span></div>
+  <canvas id="tank" width="120" height="290" aria-label="Règle de propulsion"></canvas>
+  <canvas id="speedo" width="340" height="96" aria-label="Règle de vitesse"></canvas>
+  <button id="pause-btn" type="button" aria-label="Pause">Pause</button>
+  <div id="help" class="sheet hide">
+    <h3>Légende des commandes</h3>
     <div class="grid">
       <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Conduire (au sol)</span>
       <span><kbd>Maj</kbd></span><span>Boost (sol et air)</span>
@@ -45,7 +46,7 @@
       <span><kbd>Z</kbd> / <kbd>S</kbd></span><span>En l'air : piquer / cabrer</span>
       <span><kbd>Q</kbd> / <kbd>D</kbd></span><span>En l'air : rotation gauche / droite</span>
       <span><kbd>A</kbd> / <kbd>E</kbd></span><span>En l'air : tonneau gauche / droite</span>
-      <span>Score</span><span>Tout ce qui se passe en l'air rapporte des points (temps de vol, hauteur, rotations, figures). Atterrissage roues à plat = x2, crash = combo perdu.</span>
+      <span>Score</span><span>Tout ce qui se passe en l'air rapporte des points. Atterrissage roues à plat = x2, crash = combo perdu.</span>
       <span><kbd>C</kbd></span><span>Caméra (clic + glisser : tourner autour)</span>
       <span><kbd>R</kbd></span><span>Retour au départ</span>
       <span><kbd>L</kbd></span><span>Phares</span>
@@ -58,32 +59,155 @@
   </div>
 </div>
 
-<div id="menu">
-  <div class="in">
-    <div class="kicker">Simulateur 3D</div>
-    <h1>Tesla <span>Roadster</span></h1>
-    <p class="lead">Supercar électrique avec propulseurs à gaz froid. Roule sur les murs et les plafonds, décolle, boost et enchaîne les tonneaux dans une ville ouverte et un parc de cascades.</p>
-    <div class="row">
-      <div class="block">
-        <h2>Graphismes</h2>
-        <button id="qbtn" class="ghost">Qualité : haute</button>
-      </div>
+<div id="menu" data-vue="accueil">
+  <div class="voile" aria-hidden="true"></div>
+  <div class="planche">
+    <header class="tete">
+      <p class="ref"><span id="etat">Accueil</span><span id="ref">PL. 01 / 04</span></p>
+      <h1>Apesanteur</h1>
+    </header>
+
+    <div class="corps">
+      <section data-screen="accueil" class="screen accueil">
+        <p class="accroche">Supercar électrique. Elle roule sur les murs et les plafonds, décolle et enchaîne les figures.</p>
+        <figure class="dessin">
+          <svg id="profil" viewBox="0 0 640 300" role="img" aria-label="Profil coté du véhicule, cotes en millimètres">
+            <defs>
+              <pattern id="hach" width="0.03" height="0.03" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V0.03" stroke="#1d1f22" stroke-width="0.0035" /></pattern>
+            </defs>
+            <g transform="translate(50 230) scale(112 -112)" class="dessin-m">
+              <line class="fin" x1="-0.15" y1="0" x2="4.45" y2="0" />
+              <path class="fil" d="M0.41 0.36 A0.44 0.44 0 0 0 1.29 0.36 M3.03 0.36 A0.44 0.44 0 0 0 3.91 0.36" />
+              <path class="trait" d="M0 0.42 L0.04 0.72 C0.3 0.8 0.6 0.84 0.85 0.86 C1.2 0.92 1.55 0.98 1.95 1.1 L2.45 1.12 L2.85 1.02 L3.4 0.8 C3.8 0.72 4.1 0.62 4.25 0.54 C4.3 0.51 4.31 0.46 4.3 0.42 L4.28 0.28 C4.25 0.22 4.18 0.2 4.1 0.2 L3.6 0.2 L2 0.2 L0.6 0.21 C0.3 0.22 0.14 0.28 0.1 0.32 C0.05 0.36 0.02 0.4 0 0.42 Z" />
+              <path class="fil" d="M1.62 0.9 L1.95 1.04 L2.42 1.06 L2.8 0.98 L2.42 0.9 Z" />
+              <path class="fil" d="M2.02 0.58 L2.22 0.6 L2.18 0.86 L2.0 0.84 Z" />
+              <ellipse class="fil" cx="2.5" cy="0.8" rx="0.035" ry="0.085" />
+              <path class="fil" d="M2.1 0.22 L2.1 0.9 L2.92 0.88 L2.92 0.22" />
+              <rect class="trait hach" x="1.4" y="0.25" width="1.6" height="0.11" rx="0.02" />
+              <path class="fil" d="M1.0 0.24 L3.4 0.24" />
+              <rect class="fil" x="0.18" y="0.26" width="0.26" height="0.16" rx="0.03" />
+              <rect class="fil" x="3.7" y="0.26" width="0.2" height="0.12" rx="0.03" />
+              <circle class="trait" cx="0.85" cy="0.36" r="0.36" /><circle class="fil" cx="0.85" cy="0.36" r="0.26" /><circle class="fil" cx="0.85" cy="0.36" r="0.05" />
+              <circle class="trait" cx="3.47" cy="0.36" r="0.36" /><circle class="fil" cx="3.47" cy="0.36" r="0.26" /><circle class="fil" cx="3.47" cy="0.36" r="0.05" />
+            </g>
+            <g class="cote-m">
+              <line class="cote rouge" x1="50" y1="262" x2="531.6" y2="262" />
+              <path class="fleche" d="M50 262 l8 -3 v6 z M531.6 262 l-8 -3 v6 z" />
+              <line class="ext" x1="50" y1="186" x2="50" y2="270" /><line class="ext" x1="531.6" y1="186" x2="531.6" y2="270" />
+              <text class="chiffre" x="291" y="256" text-anchor="middle">4 300</text>
+              <line class="cote" x1="145.2" y1="84" x2="438.6" y2="84" />
+              <path class="fleche" d="M145.2 84 l8 -3 v6 z M438.6 84 l-8 -3 v6 z" />
+              <line class="ext" x1="145.2" y1="140" x2="145.2" y2="78" /><line class="ext" x1="438.6" y1="140" x2="438.6" y2="78" />
+              <text class="chiffre" x="292" y="76" text-anchor="middle">2 620</text>
+              <line class="cote" x1="560" y1="230" x2="560" y2="104.6" />
+              <path class="fleche" d="M560 230 l-3 -8 h6 z M560 104.6 l-3 8 h6 z" />
+              <line class="ext" x1="324.4" y1="104.6" x2="566" y2="104.6" />
+              <text class="chiffre" x="568" y="170">1 120</text>
+            </g>
+          </svg>
+          <figcaption>Profil à l'échelle. Longueur et empattement issus du modèle ; hauteur estimée ; cotes en mm.</figcaption>
+        </figure>
+        <div class="actions">
+          <button id="go" type="button">Jouer</button>
+        </div>
+      </section>
+
+      <section data-screen="pause" class="screen centre" hidden>
+        <h2>Pause</h2>
+        <div class="boutons">
+          <button id="continuer" class="bouton primaire" type="button">Continuer</button>
+          <button id="restart" class="bouton" type="button">Retour au départ</button>
+          <button class="bouton" type="button" data-go="reglages">Réglages</button>
+          <button class="bouton" type="button" data-go="commandes">Commandes</button>
+        </div>
+      </section>
+
+      <section data-screen="reglages" class="screen centre" hidden>
+        <h2>Réglages</h2>
+        <div class="ligne"><span>Qualité graphique</span><span class="seg">
+          <button type="button" data-k="mode" data-v="auto">Auto</button><button type="button" data-k="mode" data-v="haut">Haut</button><button type="button" data-k="mode" data-v="moyen">Moyen</button><button type="button" data-k="mode" data-v="bas">Bas</button></span></div>
+        <div class="ligne"><span>Ombres</span><span class="seg">
+          <button type="button" data-k="shadows" data-v="1">Oui</button><button type="button" data-k="shadows" data-v="0">Non</button></span></div>
+        <div class="ligne"><span>Distance d'affichage</span><span class="seg">
+          <button type="button" data-k="dist" data-v="court">Courte</button><button type="button" data-k="dist" data-v="normal">Normale</button><button type="button" data-k="dist" data-v="long">Longue</button></span></div>
+        <div class="ligne"><span>Petits objets lointains</span><span class="seg">
+          <button type="button" data-k="small" data-v="1">Oui</button><button type="button" data-k="small" data-v="0">Non</button></span></div>
+        <div class="ligne"><span>Images par seconde</span><span class="seg">
+          <button type="button" data-k="fps30" data-v="0">60</button><button type="button" data-k="fps30" data-v="1">30</button></span></div>
+        <div class="ligne"><span>Son</span><span class="seg"><button id="son" type="button" aria-pressed="true">Son activé</button></span></div>
+        <p class="note">Réglages gardés sur cet appareil.</p>
+      </section>
+
+      <section data-screen="commandes" class="screen centre" hidden>
+        <h2>Commandes</h2>
+        <ul class="keys">
+          <li><span>Conduire</span><span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></span></li>
+          <li><span>Boost</span><span><kbd>Maj</kbd></span></li>
+          <li><span>Propulseurs, décollage</span><span><kbd>Espace</kbd></span></li>
+          <li><span>En l'air : piquer, cabrer</span><span><kbd>Z</kbd><kbd>S</kbd></span></li>
+          <li><span>En l'air : pivoter</span><span><kbd>Q</kbd><kbd>D</kbd></span></li>
+          <li><span>En l'air : tonneaux</span><span><kbd>A</kbd><kbd>E</kbd></span></li>
+          <li><span>Caméra</span><span><kbd>C</kbd></span></li>
+          <li><span>Retour au départ</span><span><kbd>R</kbd></span></li>
+          <li><span>Phares, aide</span><span><kbd>L</kbd><kbd>H</kbd></span></li>
+          <li><span>Temps accéléré, +6 h</span><span><kbd>T</kbd><kbd>N</kbd></span></li>
+          <li><span>Son</span><span><kbd>M</kbd></span></li>
+          <li><span>Pause</span><span><kbd>Échap</kbd></span></li>
+        </ul>
+      </section>
     </div>
-    <div class="keys">
-      <div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> conduire</div>
-      <div><kbd>Maj</kbd> boost</div>
-      <div><kbd>Espace</kbd> décoller (axe du toit)</div>
-      <div>En l'air : <kbd>Z</kbd>/<kbd>S</kbd> piquer/cabrer · <kbd>Q</kbd>/<kbd>D</kbd> pivoter · <kbd>A</kbd>/<kbd>E</kbd> tonneaux</div>
-      <div><kbd>C</kbd> caméra · <kbd>R</kbd> départ · <kbd>H</kbd> aide · <kbd>Échap</kbd> pause</div>
-    </div>
-    <p class="note">La voiture colle aux murs et aux plafonds à toute vitesse, même à l'arrêt : fonce sur un mur pour monter dessus, Espace pour t'en décoller. Chaque saut rapporte des points (temps de vol, hauteur, tonneaux, saltos, vrilles) ; atterris roues bien à plat pour doubler le score. Le liquide propulseur sert au boost et au vol ; il se recharge seul quand tu ne l'utilises pas. Le parc de cascades (tube 360°, tunnel, looping, half-pipe, mur vertical, tremplins) se trouve à l'est de la ville : à droite sur la mini-carte au départ.</p>
-    <button id="go">Démarrer</button>
+
+    <footer class="cartouche">
+      <nav aria-label="Planche">
+        <button type="button" data-go="accueil" aria-current="page"><b>01</b> Accueil</button>
+        <button type="button" data-go="reglages"><b>02</b> Réglages</button>
+        <button type="button" data-go="commandes"><b>03</b> Commandes</button>
+      </nav>
+    </footer>
   </div>
 </div>
 
 <script src="js/model.js?v=17"></script>
 <script src="./assets/building-kit.js?v=2"></script>
 <script src="js/city.js?v=15"></script>
-<script src="js/hud.js?v=12"></script>
-<script src="js/main.js?v=18"></script>
+<script src="js/hud.js?v=15"></script>
+<script src="js/main.js?v=21"></script>
+<script>
+// Planche : écrans, numéro et titre selon l'écran, réglages (écrits dans assets/quality.js comme les autres jeux)
+(() => {
+  const $ = id => document.getElementById(id);
+  const ORDRE = ['accueil', 'reglages', 'commandes', 'pause'];
+  const TITRES = { accueil: 'Accueil', reglages: 'Réglages', commandes: 'Commandes', pause: 'Pause' };
+  const show = name => {
+    if (!TITRES[name]) name = 'accueil';
+    document.querySelectorAll('[data-screen]').forEach(s => { s.hidden = s.dataset.screen !== name; });
+    document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('etat').textContent = TITRES[name];
+    $('ref').textContent = `PL. ${String(ORDRE.indexOf(name) + 1).padStart(2, '0')} / 04`;
+    $('menu').dataset.vue = name; // accueil : planche à gauche ; autres : planche centrée
+  };
+  window.planche = show; // appelé par main.js : pause = planche 04 (titre = planche 01)
+  document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => show(b.dataset.go); });
+  show('accueil');
+
+  // Réglages : même Q que les autres jeux
+  const val = (k, Q) => (k === 'shadows' || k === 'small' || k === 'fps30' ? (Q[k] ? '1' : '0') : String(Q[k]));
+  import(new URL('./assets/quality.js', location.href).href).then(m => {
+    const Q = m.Q;
+    const sync = () => document.querySelectorAll('[data-k]').forEach(b => { const on = val(b.dataset.k, Q) === b.dataset.v; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll('[data-k]').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.k, v = b.dataset.v;
+        if (k === 'mode' || k === 'dist') Q[k] = v; else if (k === 'shadows' || k === 'small') Q[k] = v === '1'; else Q.fps30 = v === '1';
+        m.save(); sync(); dispatchEvent(new CustomEvent('gamesettings', { detail: { ...Q } }));
+      };
+    });
+    addEventListener('gamesettings', sync);
+    sync();
+  }).catch(() => { /* réglages indisponibles : le jeu tourne quand même */ });
+
+  // Pause : bouton du HUD = touche Échap
+  $('pause-btn').onclick = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
+})();
+</script>
 </body></html>
