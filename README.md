@@ -4,7 +4,7 @@
 
 Simulateur de supercar électrique en 3D dans le navigateur : ville procédurale, parc de cascades, trafic et cycle jour/nuit.
 
-**▶ Démo en ligne : [https://yoannservices.github.io/tesla-roadster/](https://yoannservices.github.io/tesla-roadster/)**
+**▶ Démo en ligne : [https://yoannservices.github.io/apesanteur/](https://yoannservices.github.io/apesanteur/)**
 
 ## Fonctionnalités
 
@@ -45,7 +45,7 @@ Ouvrez `index.html` dans un navigateur récent (Three.js est chargé depuis un C
 npx --yes http-server . -p 5180 -c-1 -o
 ```
 
-puis http://localhost:5180/loisirs/tesla-roadster/
+puis http://localhost:5180/loisirs/apesanteur/
 
 ## Fiche technique
 
