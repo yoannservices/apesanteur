@@ -1,4 +1,4 @@
-# Apesanteur — Simulateur 3D
+# Voiture volante – Apesanteur — Simulateur 3D
 
 > Ancien nom : Tesla Roadster (renommé en passe 2 de la DA, 2026-12-02). Le nom du dossier et les chemins sont inchangés.
 
@@ -45,7 +45,7 @@ Ouvrez `index.html` dans un navigateur récent (Three.js est chargé depuis un C
 npx --yes http-server . -p 5180 -c-1 -o
 ```
 
-puis http://localhost:5180/loisirs/apesanteur/
+puis http://localhost:5180/loisirs/voiture-volante-apesanteur/
 
 ## Fiche technique
 
@@ -62,3 +62,7 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 ## Crédits des modèles 3D
 
 Véhicules réels sous licence CC-BY (Sketchfab) : auteurs et licences dans `assets/models/CREDITS.md`.
+
+
+## Interface (2026-12-11)
+Thème sombre et calme (bloc daté à la fin de la feuille de style).

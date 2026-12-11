@@ -173,3 +173,7 @@ html.ui-mini .ui-btn{background:none;border:0;color:var(--hud-ink);border-radius
 html.ui-mini .ui-btn:hover{background:rgba(233,236,239,.14)}
 html.ui-mini .ui-menu{top:auto;bottom:calc(100% + 6px);left:auto;right:0;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font-family:var(--f-mono)}
 html.ui-mini body:not(.home) .ui-bar{opacity:0;pointer-events:none;visibility:hidden}
+
+/* ---------- 2026-12-11 : sombre, calme, élégant ---------- */
+:root{--paper:#14181e;--ink:#e4e9ee;--mute:#929daa;--line:rgba(228,233,238,.18);--accent:#8fb8c9;color-scheme:dark}
+.planche{border-radius:18px}#go,.bouton{border-radius:999px;border-width:1px}#go:hover,.bouton:hover{background:#fff;color:#14181e}
