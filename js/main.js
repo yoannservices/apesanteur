@@ -43,7 +43,7 @@
   sky.material.depthTest = false; sky.material.depthWrite = false; sky.renderOrder = -1000; sky.frustumCulled = false;
   scene.add(sky);
   const skyU = sky.material.uniforms;
-  skyU.turbidity.value = 6; skyU.rayleigh.value = 1.6; skyU.mieCoefficient.value = 0.004; skyU.mieDirectionalG.value = 0.82;
+  skyU.turbidity.value = 6; skyU.rayleigh.value = 1.6; skyU.mieCoefficient.value = 0.002; skyU.mieDirectionalG.value = 0.7;
 
   // étoiles
   const stars = (() => {
@@ -709,7 +709,7 @@
   function updateDayNight(dt) {
     timeOfDay = (timeOfDay + dt * timeScale * (key('KeyT') ? 40 : 1)) % 24;
     const ph = (timeOfDay / 24) * Math.PI * 2 - Math.PI / 2;
-    sunDir.set(Math.cos(ph) * 0.8, Math.sin(ph), 0.45).normalize();
+    sunDir.set(Math.cos(ph) * 0.8, Math.sin(ph), 0.8).normalize();
     const el = sunDir.y;
     const day = sstep(-0.06, 0.25, el);
     nightF = 1 - sstep(-0.12, 0.08, el);
@@ -718,7 +718,7 @@
     skyU.rayleigh.value = lerp(1.4, 3.2, golden);
     if (el > -0.04) {
       sun.color.setRGB(1, lerp(0.95, 0.62, golden), lerp(0.9, 0.42, golden));
-      sun.intensity = 3.2 * day + 0.4 * golden;
+      sun.intensity = 2.2 * day + 0.3 * golden;
       tmp.copy(sunDir);
     } else {
       sun.color.setRGB(0.55, 0.65, 1.0);
@@ -727,13 +727,13 @@
     }
     sun.target.position.copy(car.pos);
     sun.position.copy(car.pos).addScaledVector(tmp, 600);
-    hemi.intensity = 0.35 + 1.5 * day;
+    hemi.intensity = 0.3 + 0.6 * day;
     hemi.color.setRGB(lerp(0.25, 0.75, day), lerp(0.32, 0.85, day), lerp(0.55, 1, day));
-    scene.environmentIntensity = 0.12 + 0.7 * day;
+    scene.environmentIntensity = 0.12 + 0.28 * day;
     const fc = new THREE.Color().copy(FOG_NIGHT).lerp(FOG_DAY, day).lerp(FOG_SET, golden * 0.7);
     scene.fog.color.copy(fc);
     scene.fog.far = lerp(1600, 2800, day);
-    renderer.toneMappingExposure = lerp(0.85, 0.74, day);
+    renderer.toneMappingExposure = lerp(0.85, 0.62, day);
     stars.material.opacity = nightF;
     // éclairages urbains
     const N = city.night;
@@ -750,7 +750,8 @@
     model.materials.tail.emissiveIntensity = (key('KeyS', 'ArrowDown') && car.vF > 1 ? 5 : lightsOn ? 2.2 : 1.2);
     tHead.material.emissiveIntensity = lightsOn ? 3 : 0.4;
     tTail.material.emissiveIntensity = lightsOn ? 2.4 : 0.6;
-    bloom.strength = lerp(0.55, 0.3, day);
+    bloom.strength = lerp(0.55, 0.2, day);
+    bloom.threshold = lerp(0.92, 3, day); // de jour, pas de voile blanc sur les façades éclairées
     $('clock').textContent = fmtTime(timeOfDay);
     $('clockicon').dataset.t = nightF > 0.5 ? 'nuit' : golden > 0.4 ? 'soir' : 'jour';
   }
