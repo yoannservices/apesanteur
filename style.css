@@ -177,3 +177,8 @@ html.ui-mini body:not(.home) .ui-bar{opacity:0;pointer-events:none;visibility:hi
 /* ---------- 2026-12-11 : sombre, calme, élégant ---------- */
 :root{--paper:#14181e;--ink:#e4e9ee;--mute:#929daa;--line:rgba(228,233,238,.18);--accent:#8fb8c9;color-scheme:dark}
 .planche{border-radius:18px}#go,.bouton{border-radius:999px;border-width:1px}#go:hover,.bouton:hover{background:#fff;color:#14181e}
+
+/* ---------- 2026-12-11 : affichage en jeu allégé ---------- */
+#cotes{display:none!important}
+#tank{transform:scale(.78);transform-origin:left bottom;opacity:.85}
+#clockbox,#scorebox{background:rgba(10,12,16,.55)!important;border-color:transparent!important;box-shadow:none!important;border-radius:12px}
